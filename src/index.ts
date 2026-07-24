@@ -1,31 +1,35 @@
-import { ApolloServer } from '@apollo/server';
-import { startStandaloneServer } from '@apollo/server/standalone';
+import { ApolloServer } from "@apollo/server";
+import { startStandaloneServer } from "@apollo/server/standalone";
+import { db } from "./db.js";
 
 const typeDefs = `#graphql
-  type Book {
-    title: String
-    author: String
+  type Product {
+    id: ID!
+    name: String
+    image: String
+    description: String
+    price: Float
+    quantity: Int
+    onStock: Boolean
   }
 
   type Query {
-    books: [Book]
+    products: [Product]
+    product(productID: ID!): Product
   }
 `;
 
-const books = [
-  {
-    title: 'The Awakening',
-    author: 'Kate Chopin',
-  },
-  {
-    title: 'City of Glass',
-    author: 'Paul Auster',
-  },
-];
-
 const resolvers = {
   Query: {
-    books: () => books,
+    products: () => db.products,
+
+    product: (
+      parent: any,
+      args: { productID: string },
+      context: any
+    ) => {
+      return db.products.find((pd) => pd.id === args.productID);
+    },
   },
 };
 
@@ -37,4 +41,5 @@ const server = new ApolloServer({
 const { url } = await startStandaloneServer(server, {
   listen: { port: 4000 },
 });
+
 console.log(`🚀  Server ready at: ${url}`);
