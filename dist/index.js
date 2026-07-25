@@ -1,30 +1,7 @@
 import { ApolloServer } from "@apollo/server";
 import { startStandaloneServer } from "@apollo/server/standalone";
-import { db } from "./db.js";
-const typeDefs = `#graphql
-  type Product {
-    id: ID!
-    name: String
-    image: String
-    description: String
-    price: Float
-    quantity: Int
-    onStock: Boolean
-  }
-
-  type Query {
-    products: [Product]
-    product(productID: ID!): Product
-  }
-`;
-const resolvers = {
-    Query: {
-        products: () => db.products,
-        product: (parent, args, context) => {
-            return db.products.find((pd) => pd.id === args.productID);
-        },
-    },
-};
+import { typeDefs } from "./Gql/schema/schema.js";
+import { resolvers } from "./Gql/resolvers/resolvers.js";
 const server = new ApolloServer({
     typeDefs,
     resolvers,
